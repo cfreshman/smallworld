@@ -1,0 +1,37 @@
+RACES
+amazons - DONE
+dwarves - DONE
+elves - DONE
+ghouls - DONE
+giants - DONE
+halfings - DONE
+humans - DONE
+orcs - DONE
+ratmen - DONE
+skeletons - DONE
+sorcerers - DONE
+tritons - DONE
+trolls - DONE
+wizards - DONE
+
+POWERS
+alchemist - DONE
+berserk - DONE
+bivouacking - DONE
+commando - DONE
+diplomat - DONE
+dragonmaster - DONE
+flying - DONE
+forest - DONE
+fortified - DONE
+heroic - DONE
+hill - DONE
+merchant - DONE
+mounted - DONE
+pillaging - DONE
+seafaring - DONE
+spirit - DONE
+stout - DONE
+swamp - DONE
+underworld - DONE
+wealthy - DONE
