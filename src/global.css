@@ -1,3 +1,7 @@
+:root {
+  --detail-font-size: 0.8rem;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -101,11 +105,11 @@ html, body, #root {
 }
 
 .player-detail-power-text {
-  font-size: 0.8rem;
+  font-size: var(--detail-font-size);
 }
 
 .player-detail-race-text {
-  font-size: 0.8rem;
+  font-size: var(--detail-font-size);
 }
 
 #type-lists {
@@ -230,6 +234,7 @@ html, body, #root {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  user-select: none;
 }
 
 .race-selection-item {
@@ -240,6 +245,38 @@ html, body, #root {
 
 .race-selection-item:hover {
   background: #f0f0f0;
+}
+
+.race-selection-detail {
+  padding: 0.5rem;
+  border: 1px solid black;
+  border-radius: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.race-selection-detail-controls {
+  display: flex;
+  flex-direction: row;
+  gap: 0.5rem;
+}
+
+.race-selection-detail-header {
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+}
+
+.race-selection-detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.race-selection-detail-content-item {
+  font-size: var(--detail-font-size);
 }
 
 #info-tray-content {

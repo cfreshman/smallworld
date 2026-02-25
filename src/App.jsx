@@ -25,9 +25,7 @@ const Tray = ({ state, overTile, isGameOver, hasNegativeExtraTokens,
 
   if (!state.raceStack) return null
 
-  // if a tile is selected, show the tile info (name, tokens)
-  // if no tile is selected and the player has no active races, show the race selection (up to 6 races shown, with coin bonus per race)
-  // else, show help text for invading the map
+  const [selectedTribe, setSelectedTribe] = useState(null)
 
   const player = state.players[state.turn % state.players.length]
   const hasActiveRaces = player.races.some((race) => race.active)
@@ -76,14 +74,39 @@ const Tray = ({ state, overTile, isGameOver, hasNegativeExtraTokens,
 
   const showMobileControls = isMobile && isRedistributeTokensPhase && !hasNegativeExtraTokens
 
+  const selectedTribeIndex = state.raceStack.findIndex((race) => race.id === selectedTribe)
+
   return <div id="info-tray">
     {isGameOver ? null : hasNoActiveRaces ? (
       isRaceSelectionPhase ? <div id="race-selection">
-        {state.raceStack.slice(0, 6).map((race, i) => (
-          <div key={race.power.id + race.race.id} className="race-selection-item" onClick={() => outer.selectRace(race)}>
-            {race.power.tokens + race.race.tokens} {race.power.name} {race.race.name} {race.coins > 0  ? `(${race.coins} coin${race.coins === 1 ? '' : 's'})` : ''}
-          </div>
-        )) ?? null}
+        {state.raceStack.slice(0, 6).map((race, i) => {
+          const netCoins = race.coins - i
+          return selectedTribe === race.id ? (
+            <div className="race-selection-detail">
+              <div className="race-selection-detail-header" onClick={() => setSelectedTribe(null)}>
+                {race.power.tokens + race.race.tokens} {race.power.name} {race.race.name} {race.coins > 0  ? `(${race.coins} coin${race.coins === 1 ? '' : 's'})` : ''}
+              </div>
+              <div className="race-selection-detail-controls">
+                <button onClick={() => {
+                  outer.selectRace(race)
+                  setSelectedTribe(null)
+                }}>Confirm! ({netCoins > 0 ? 'pays' : 'costs'} {Math.abs(netCoins)} coin{Math.abs(netCoins) === 1 ? '' : 's'})</button>
+              </div>
+              <div className="race-selection-detail-content">
+                <div className="race-selection-detail-content-item">
+                  {race.power.name} ({race.power.tokens}): {race.power.text}
+                </div>
+                <div className="race-selection-detail-content-item">
+                  {race.race.name} ({race.race.tokens}): {race.race.text}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div key={race.power.id + race.race.id} className="race-selection-item" onClick={() => setSelectedTribe(race.id)}>
+              {selectedTribeIndex > i ? '(Pay coin) ' : ''}{race.power.tokens + race.race.tokens} {race.power.name} {race.race.name} {race.coins > 0  ? `(${race.coins} coin${race.coins === 1 ? '' : 's'})` : ''}
+            </div>
+          )
+        }) ?? null}
       </div> : null
     ) : selectingSorcererTarget ? (
       <div id="info-tray-content">
@@ -1053,12 +1076,12 @@ function App() {
         {state.players[selectedPlayerForDetail].races.map((tribe) => (
           <div className="player-detail-tribe" key={tribe.id}>
             {tribe.power.id !== 'none' ? <>
-              <div className="player-detail-tribe-header">{tribe.power.name} ({tribe.power.tokens}) / {tribe.race.name} ({tribe.race.tokens}) - {tribe.active ? 'active' : 'inactive'}</div>
-              <div className="player-detail-power-text">{tribe.power.name}: {tribe.power.text}</div>
+              <div className="player-detail-tribe-header"><b>{tribe.power.name} {tribe.race.name}</b> - {tribe.active ? 'active' : 'inactive'}</div>
+              <div className="player-detail-power-text">{tribe.power.name} ({tribe.power.tokens}): {tribe.power.text}</div>
             </> : (
-              <div className="player-detail-tribe-header">{tribe.race.name} ({tribe.race.tokens}) - {tribe.active ? 'active' : 'inactive'}</div>
+              <div className="player-detail-tribe-header"><b>{tribe.race.name}</b> - {tribe.active ? 'active' : 'inactive'}</div>
             )}
-            <div className="player-detail-race-text">{tribe.race.name}: {tribe.race.text}</div>
+            <div className="player-detail-race-text">{tribe.race.name}{tribe.active ? ` (${tribe.race.tokens})` : ''}: {tribe.race.text}</div>
           </div>
         ))}
         {state.players[selectedPlayerForDetail].races.length === 0 ? <div className="player-detail-tribe">No tribes</div> : null}
@@ -1068,7 +1091,7 @@ function App() {
       <div id="player-info-header">Turn: Player {state.turn % state.players.length + 1}</div>
       <div id="player-info-header-phase">Phase: {{
         [phases.decideToContinue]: 'Decide to Continue',
-        [phases.raceSelection]: 'Race Selection',
+        [phases.raceSelection]: 'Tribe Selection',
         [phases.mapInvasion]: 'Map Invasion',
         [phases.redistributeTokens]: 'Redistribute Tokens',
       }[state.phase]}</div>
